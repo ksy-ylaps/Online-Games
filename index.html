@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problems Around Us - Matching Game</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive;
+            background: linear-gradient(135deg, #87CEEB, #98FB98);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            user-select: none; /* Prevent text selection */
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2E8B57;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        
+        .score-board {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #F0F8FF;
+            border-radius: 15px;
+            border: 3px solid #4169E1;
+        }
+        
+        .score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4169E1;
+        }
+        
+        .difficulty-selector {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #FFF8DC;
+            border-radius: 15px;
+            border: 3px solid #DAA520;
+        }
+        
+        .difficulty-btn {
+            background: #DAA520;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 15px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .difficulty-btn:hover {
+            background: #B8860B;
+            transform: translateY(-2px);
+        }
+        
+        .difficulty-btn.active {
+            background: #FF6347;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .problems-section, .categories-section {
+            flex: 1;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .problems-title {
+            background: #FFE4B5;
+            color: #D2691E;
+            border: 2px solid #D2691E;
+        }
+        
+        .categories-title {
+            background: #E6E6FA;
+            color: #9370DB;
+            border: 2px solid #9370DB;
+        }
+        
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .problem-item {
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .problem-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .problem-item.selected {
+            border-color: #FF6B6B;
+            background: #FFE4E1;
+            transform: scale(1.05);
+        }
+        
+        .problem-item.matched {
+            border-color: #32CD32;
+            background: #F0FFF0;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .problem-emoji {
+            font-size: 2.5em;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .problem-name {
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.2;
+        }
+        
+        .category-box {
+            background: white;
+            border: 4px dashed #ccc;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            min-height: 150px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .category-box.can-control {
+            border-color: #32CD32;
+            background: #F0FFF0;
+        }
+        
+        .category-box.cannot-control {
+            border-color: #FF6347;
+            background: #FFF5EE;
+        }
+        
+        .category-box:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .category-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .can-control .category-title {
+            color: #228B22;
+        }
+        
+        .cannot-control .category-title {
+            color: #DC143C;
+        }
+        
+        .category-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .dropped-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .dropped-item {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 0.8em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            line-height: 1.2;
+        }
+        
+        .buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: #4169E1;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            background: #1E90FF;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .feedback {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            background: #D4EDDA;
+            color: #155724;
+            border: 2px solid #C3E6CB;
+        }
+        
+        .feedback.incorrect {
+            background: #F8D7DA;
+            color: #721C24;
+            border: 2px solid #F5C6CB;
+        }
+        
+        .instructions {
+            background: #E7F3FF;
+            border: 2px solid #4169E1;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .instructions h3 {
+            color: #4169E1;
+            margin-top: 0;
+        }
+        
+        .instructions ul {
+            text-align: left;
+            margin: 10px 0;
+        }
+        
+        .instructions li {
+            margin: 5px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #32CD32, #228B22);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .problems-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                max-height: 400px;
+            }
+            
+            .problem-emoji {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Problems Around Us 🌍</h1>
+        <p class="subtitle">Match each environmental problem to the correct category!</p>
+        
+        <div class="difficulty-selector">
+            <h3>🎯 Choose Difficulty Level:</h3>
+            <button class="difficulty-btn active" onclick="setDifficulty('easy')">🟢 Easy (10 problems)</button>
+            <button class="difficulty-btn" onclick="setDifficulty('medium')">🟡 Medium (18 problems)</button>
+            <button class="difficulty-btn" onclick="setDifficulty('hard')">🔴 Hard (24 problems)</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 How to Play:</h3>
+            <ul>
+                <li>🖱️ Click on a problem from the left side</li>
+                <li>🎯 Then click on the correct category box on the right</li>
+                <li>✅ <strong>Can Control:</strong> Problems humans can prevent, reduce, or manage</li>
+                <li>❌ <strong>Cannot Control:</strong> Natural problems we cannot prevent</li>
+                <li>🏆 Get 10 points for each correct match!</li>
+                <li>📊 Track your progress with the progress bar!</li>
+            </ul>
+        </div>
+        
+        <div class="score-board">
+            <div class="score">Score: <span id="score">0</span> / <span id="maxScore">100</span></div>
+            <div>Correct: <span id="correct">0</span> | Wrong: <span id="wrong">0</span></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div>Progress: <span id="progress">0</span>%</div>
+        </div>
+        
+        <div class="game-area">
+            <div class="problems-section">
+                <div class="section-title problems-title">🧩 Environmental Problems</div>
+                <div class="problems-grid" id="problems-container">
+                    <!-- Problems will be generated here -->
+                </div>
+            </div>
+            
+            <div class="categories-section">
+                <div class="section-title categories-title">📂 Categories</div>
+                
+                <div class="category-box can-control" data-category="controllable">
+                    <div class="category-title">✅ Can Control</div>
+                    <div class="category-description">Problems that humans can prevent, reduce, or manage through actions and policies</div>
+                    <div class="dropped-items" id="controllable-items"></div>
+                </div>
+                
+                <div class="category-box cannot-control" data-category="uncontrollable">
+                    <div class="category-title">❌ Cannot Control</div>
+                    <div class="category-description">Natural disasters and phenomena that humans cannot prevent</div>
+                    <div class="dropped-items" id="uncontrollable-items"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="feedback" class="feedback" style="display: none;"></div>
+        
+        <div class="buttons">
+            <button class="btn" onclick="resetGame()">🔄 Reset Game</button>
+            <button class="btn" onclick="checkAnswers()">✅ Check All Answers</button>
+            <button class="btn" onclick="showHint()">💡 Get Hint</button>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced game data with more environmental problems
+        const allProblems = [
+            // Natural Disasters (Cannot Control)
+            {name: "Earthquake", emoji: "🏔️", category: "uncontrollable", difficulty: "easy"},
+            {name: "Typhoon", emoji: "🌪️", category: "uncontrollable", difficulty: "easy"},
+            {name: "Floods", emoji: "🌊", category: "uncontrollable", difficulty: "easy"},
+            {name: "Landslides", emoji: "⛰️", category: "uncontrollable", difficulty: "easy"},
+            {name: "Heavy Rainstorm", emoji: "⛈️", category: "uncontrollable", difficulty: "easy"},
+            {name: "Volcanic Eruption", emoji: "🌋", category: "uncontrollable", difficulty: "medium"},
+            {name: "Tsunami", emoji: "🌊", category: "uncontrollable", difficulty: "medium"},
+            {name: "Tornado", emoji: "🌪️", category: "uncontrollable", difficulty: "medium"},
+            {name: "Drought", emoji: "🏜️", category: "uncontrollable", difficulty: "medium"},
+            {name: "Hailstorm", emoji: "🧊", category: "uncontrollable", difficulty: "hard"},
+            {name: "Lightning Strike", emoji: "⚡", category: "uncontrollable", difficulty: "hard"},
+            {name: "Avalanche", emoji: "❄️", category: "uncontrollable", difficulty: "hard"},
+            
+            // Human-Caused Problems (Can Control)
+            {name: "Water Pollution", emoji: "💧", category: "controllable", difficulty: "easy"},
+            {name: "Land Pollution", emoji: "🗑️", category: "controllable", difficulty: "easy"},
+            {name: "Air Pollution", emoji: "🏭", category: "controllable", difficulty: "easy"},
+            {name: "Deforestation", emoji: "🌳", category: "controllable", difficulty: "easy"},
+            {name: "Hill Fire", emoji: "🔥", category: "controllable", difficulty: "easy"},
+            {name: "Plastic Waste", emoji: "🥤", category: "controllable", difficulty: "medium"},
+            {name: "Oil Spills", emoji: "🛢️", category: "controllable", difficulty: "medium"},
+            {name: "Noise Pollution", emoji: "🔊", category: "controllable", difficulty: "medium"},
+            {name: "Overfishing", emoji: "🐟", category: "controllable", difficulty: "medium"},
+            {name: "Soil Erosion", emoji: "🌱", category: "controllable", difficulty: "medium"},
+            {name: "Chemical Waste", emoji: "☣️", category: "controllable", difficulty: "hard"},
+            {name: "Light Pollution", emoji: "💡", category: "controllable", difficulty: "hard"},
+            {name: "Electronic Waste", emoji: "📱", category: "controllable", difficulty: "hard"},
+            {name: "Food Waste", emoji: "🍎", category: "controllable", difficulty: "hard"},
+            {name: "Greenhouse Gases", emoji: "🏭", category: "controllable", difficulty: "hard"},
+            {name: "Habitat Destruction", emoji: "🦋", category: "controllable", difficulty: "hard"}
+        ];
+        
+        let currentProblems = [];
+        let selectedProblem = null;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let gameCompleted = false;
+        let currentDifficulty = 'easy';
+        
+        // Difficulty settings
+        const difficultySettings = {
+            easy: { count: 10, maxScore: 100 },
+            medium: { count: 18, maxScore: 180 },
+            hard: { count: 24, maxScore: 240 }
+        };
+        
+        function setDifficulty(difficulty) {
+            currentDifficulty = difficulty;
+            
+            // Update button states
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            initGame();
+        }
+        
+        function initGame() {
+            const settings = difficultySettings[currentDifficulty];
+            
+            // Filter problems based on difficulty
+            let availableProblems = [];
+            if (currentDifficulty === 'easy') {
+                availableProblems = allProblems.filter(p => p.difficulty === 'easy');
+            } else if (currentDifficulty === 'medium') {
+                availableProblems = allProblems.filter(p => p.difficulty === 'easy' || p.difficulty === 'medium');
+            } else {
+                availableProblems = [...allProblems];
+            }
+            
+            // Select problems for current game
+            currentProblems = availableProblems
+                .sort(() => Math.random() - 0.5)
+                .slice(0, settings.count);
+            
+            // Update max score display
+            document.getElementById('maxScore').textContent = settings.maxScore;
+            
+            const container = document.getElementById('problems-container');
+            container.innerHTML = '';
+            
+            currentProblems.forEach((problem, index) => {
+                const problemDiv = document.createElement('div');
+                problemDiv.className = 'problem-item';
+                problemDiv.dataset.problem = problem.name;
+                problemDiv.dataset.category = problem.category;
+                problemDiv.innerHTML = `
+                    <span class="problem-emoji">${problem.emoji}</span>
+                    <div class="problem-name">${problem.name}</div>
+                `;
+                problemDiv.onclick = () => selectProblem(problemDiv);
+                container.appendChild(problemDiv);
+            });
+            
+            // Reset game state
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            gameCompleted = false;
+            updateScore();
+            
+            // Clear categories
+            document.getElementById('controllable-items').innerHTML = '';
+            document.getElementById('uncontrollable-items').innerHTML = '';
+            document.getElementById('feedback').style.display = 'none';
+        }
+        
+        function selectProblem(element) {
+            if (element.classList.contains('matched')) return;
+            
+            // Remove previous selection
+            document.querySelectorAll('.problem-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Select current problem
+            element.classList.add('selected');
+            selectedProblem = element;
+            
+            // Add click listeners to categories
+            document.querySelectorAll('.category-box').forEach(box => {
+                box.onclick = () => dropProblem(box);
+            });
+        }
+        
+        function dropProblem(categoryBox) {
+            if (!selectedProblem || selectedProblem.classList.contains('matched')) return;
+            
+            const problemName = selectedProblem.dataset.problem;
+            const correctCategory = selectedProblem.dataset.category;
+            const selectedCategory = categoryBox.dataset.category;
+            
+            // Check if answer is correct
+            const isCorrect = (correctCategory === 'controllable' && selectedCategory === 'controllable') ||
+                            (correctCategory === 'uncontrollable' && selectedCategory === 'uncontrollable');
+            
+            if (isCorrect) {
+                // Correct answer
+                score += 10;
+                correctAnswers++;
+                selectedProblem.classList.add('matched');
+                selectedProblem.classList.remove('selected');
+                
+                // Add to category
+                const droppedItem = document.createElement('div');
+                droppedItem.className = 'dropped-item';
+                droppedItem.textContent = problemName;
+                
+                const targetContainer = selectedCategory === 'controllable' ? 
+                    document.getElementById('controllable-items') : 
+                    document.getElementById('uncontrollable-items');
+                targetContainer.appendChild(droppedItem);
+                
+                showFeedback(`✅ Excellent! ${problemName} is ${selectedCategory === 'controllable' ? 'controllable' : 'uncontrollable'}!`, 'correct');
+                
+                // Check if game is complete
+                if (correctAnswers + wrongAnswers === currentProblems.length) {
+                    setTimeout(() => {
+                        gameCompleted = true;
+                        showFinalScore();
+                    }, 1500);
+                }
+            } else {
+                // Wrong answer
+                wrongAnswers++;
+                showFeedback(`❌ Not quite! ${problemName} is ${correctCategory === 'controllable' ? 'controllable' : 'uncontrollable'}. Think about whether humans can prevent or manage this problem!`, 'incorrect');
+                selectedProblem.classList.remove('selected');
+            }
+            
+            selectedProblem = null;
+            updateScore();
+            
+            // Remove category click listeners
+            document.querySelectorAll('.category-box').forEach(box => {
+                box.onclick = null;
+            });
+        }
+        
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            feedback.style.display = 'block';
+            
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 4000);
+        }
+        
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+            document.getElementById('wrong').textContent = wrongAnswers;
+            
+            // Update progress bar
+            const totalProblems = currentProblems.length;
+            const completedProblems = correctAnswers + wrongAnswers;
+            const progressPercentage = Math.round((completedProblems / totalProblems) * 100);
+            
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+            document.getElementById('progress').textContent = progressPercentage;
+        }
+        
+        function showFinalScore() {
+            const percentage = Math.round((correctAnswers / currentProblems.length) * 100);
+            let message = `🎉 Game Complete! You got ${correctAnswers} out of ${currentProblems.length} correct (${percentage}%)!\n\n`;
+            
+            if (percentage === 100) {
+                message += "🌟 Perfect! You're an environmental protection champion!";
+            } else if (percentage >= 90) {
+                message += "🎊 Outstanding! You have excellent knowledge about environmental problems!";
+            } else if (percentage >= 80) {
+                message += "👍 Great work! You understand most environmental issues very well!";
+            } else if (percentage >= 70) {
+                message += "😊 Good job! Keep learning about environmental protection!";
+            } else if (percentage >= 60) {
+                message += "💪 Nice try! Practice more to become an environmental expert!";
+            } else {
+                message += "🌱 Keep learning! Understanding our environment is very important!";
+            }
+            
+            message += `\n\nTry a ${currentDifficulty === 'easy' ? 'medium or hard' : currentDifficulty === 'medium' ? 'hard' : 'different'} level for more challenge!`;
+            
+            alert(message);
+        }
+        
+        function showHint() {
+            if (!selectedProblem) {
+                alert("💡 Hint: First select a problem by clicking on it, then I can give you a hint!");
+                return;
+            }
+            
+            const problemName = selectedProblem.dataset.problem;
+            const correctCategory = selectedProblem.dataset.category;
+            
+            let hint = "";
+            if (correctCategory === 'controllable') {
+                hint = `💡 Hint for ${problemName}: Think about whether humans cause this problem or can take actions to prevent/reduce it. Can we make laws, change behaviors, or use technology to control this?`;
+            } else {
+                hint = `💡 Hint for ${problemName}: This is a natural force or phenomenon. Can humans stop nature from doing this? Think about whether this happens naturally without human involvement.`;
+            }
+            
+            showFeedback(hint, 'correct');
+        }
+        
+        function resetGame() {
+            initGame();
+        }
+        
+        function checkAnswers() {
+            if (correctAnswers + wrongAnswers < currentProblems.length) {
+                alert("Please complete all matches before checking answers!");
+                return;
+            }
+            showFinalScore();
+        }
+        
+        // Prevent keyboard input that could modify content
+        document.addEventListener('keydown', (event) => {
+            // Allow specific keys for navigation or accessibility (e.g., Tab, Enter)
+            const allowedKeys = ['Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape'];
+            if (!allowedKeys.includes(event.key)) {
+                event.preventDefault();
+            }
+        });
+        
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
